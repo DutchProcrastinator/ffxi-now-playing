@@ -139,3 +139,19 @@ player.status = 85; shows('Song 109', 'global muzzle')
 muzzle_xml = '<global><muzzle>zone</muzzle></global><hero><muzzle>chocobo</muzzle></hero>'
 shows('Song 212', "character's own muzzle, changed while riding")
 muzzle_xml = '<global><muzzle>silent</muzzle></global>'; shows('None', 'silent muzzle')
+
+-- MountMuzzle rewrites or injects changes, which the game doesn't keep as the last one.
+local function reload_after(original, modified, injected, status, want, what)
+    last[0x00A] = visit(10 + count)
+    last[0x05F] = change(0, 900)  -- left over from an earlier zone
+    state = nil
+    load_addon()
+    chunk(0x00A, last[0x00A])
+    if not injected then last[0x05F] = original end
+    events['incoming chunk'](0x05F, original, modified, injected)
+    player.status = status
+    reload(); shows(want, what)
+end
+reload_after(change(4, 84), change(4, 9999), false, 5, 'None', 'reload after a rewritten change')
+local injected = change(4, 9999)
+reload_after(injected, injected, true, 0, 'Song 109', 'reload after an injected change')

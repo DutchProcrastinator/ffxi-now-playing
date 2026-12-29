@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.4'
+_addon.version = '1.5'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -54,7 +54,7 @@ local zone_fields = {
 local songs = {}      -- music type -> song ID, for the current zone
 local zoning = false
 local visit           -- identifies this zone-in
-local last_change     -- the last 0x05F seen, in hex
+local last_change     -- the last 0x05F the server sent, in hex
 local last_check = 0
 
 local function zone_in(data)
@@ -75,7 +75,6 @@ end
 local function music_change(data)
     local packet = packets.parse('incoming', data)
     songs[packet['BGM Type']] = packet['Song ID']
-    last_change = hex(data)
 end
 
 -- A reload loses the music changes of this zone, and the game only keeps the last 0x05F, which
@@ -189,11 +188,13 @@ windower.register_event('load', function()
     refresh()
 end)
 
-windower.register_event('incoming chunk', function(id, original, modified)
+windower.register_event('incoming chunk', function(id, original, modified, injected)
     if id == 0x00A then
         zone_in(modified)
     elseif id == 0x05F then
         music_change(modified)
+        -- A reload compares this with the game's last one, which has no add-on's changes.
+        if not injected then last_change = hex(original) end
     elseif id == 0x00B then
         zoning = true
     end
