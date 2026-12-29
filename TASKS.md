@@ -1,10 +1,10 @@
 # TASKS.md — Project State & Continuity Tracker
 
 ## Current Focus
-- Finish the README.
+- Nothing planned.
 
 ## Immediate Next Steps
-1. Add a screenshot to `README.md`, with nothing personal in it. Take it with `//screenshot png`: the PrtScn and F12 binds use `hide`, which leaves the text out. Crop to the title only (names and chat must not show).
+- None.
 
 ## Active Bugs / Blockers
 - None.
@@ -17,6 +17,7 @@
 - Checked without findings: all 299 real event files parse without errors, fishing statuses match `res/statuses.lua`, the settings library reloads each character's section at login.
 
 ## Recently Completed
+- [2026-12-30] README screenshot, cropped to the title only.
 - [2026-12-30] Checked in-game (the owner): "None" in a zone with no music, fight music during a fight, then "None" again.
 - [2026-12-30] 1.11: one state file per character, so another client can't overwrite it (stand-in Windower only).
 - [2026-12-30] 1.10: fixed titles that never play in scripts where plain data looked like the music instruction (checked against all real event files, not in-game).

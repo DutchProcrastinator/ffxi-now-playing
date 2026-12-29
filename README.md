@@ -2,6 +2,8 @@
 
 NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy XI that shows the title of the current music track as text on screen.
 
+![The title text in game, showing a cutscene's two tracks](screenshot.png)
+
 - Drag the text to move it. The position is saved and kept after a restart.
 - The position is the middle of the text, so longer and shorter titles stay in the same place.
 - The text stays on screen while you change zones.
