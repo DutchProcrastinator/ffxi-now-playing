@@ -2,6 +2,8 @@
 
 NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy XI that shows the title of the current music track as text on screen.
 
+Inspired by the Jukebox plug-in for Final Fantasy XIV. Made using AI (Claude).
+
 ![The title text in game, showing a cutscene's two tracks](screenshot.png)
 
 - Drag the text to move it. The position is saved and kept after a restart.

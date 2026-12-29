@@ -1,5 +1,6 @@
 # DECISIONS.md — Architecture Decision Log
 
+- [2026-12-30] The copy submitted to Windower is BSD 3-clause, as their repository requires; this repository stays GPL-3.0. Credits AI and the FFXIV Jukebox plug-in — the owner asked.
 - [2026-12-30] The music instruction is `0x5C` with a slot byte of exactly 0 or 1. Accepting `0x80`/`0x81` read references to constant 92 as music: in the real files all such matches were operand lists.
 - [2026-12-29] A reload during a cutscene orders packets by their 16-bit sequence number, within half a round of the zone packet. An event more than 32768 packets after arrival is not found, and the title is then the arrival's or the zone's.
 - [2026-12-29] An event ID is shared by every actor in a scene: if the named actor's script has no music, the others' scripts are used. May show a title for an unrelated event with the same ID.

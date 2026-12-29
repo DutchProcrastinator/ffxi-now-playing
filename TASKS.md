@@ -1,7 +1,7 @@
 # TASKS.md — Project State & Continuity Tracker
 
 ## Current Focus
-- Nothing planned.
+- Windower review of https://github.com/Windower/Lua/pull/2627.
 
 ## Immediate Next Steps
 - None.

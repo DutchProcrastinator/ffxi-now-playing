@@ -17,5 +17,8 @@
 
 - 1.11: the zone songs are kept in `data/state_<player ID>.txt`, one per character. Checked in-game with one client (the owner): the file is written and the title stays after a reload. Copied to the installed folder; an old `data/state.txt` is no longer read.
 
+- Submitted to Windower (https://github.com/Windower/Lua/pull/2627, branch `nowplaying` on the `Lua` fork, base `dev`). That copy has a BSD 3-clause header (Windower requires it), a credit comment and its own `readme.md`; after a change here, update it there too.
+
 ## Next Step
+- Wait for the Windower review.
 - The owner checked look, position, titles and a cutscene reload in-game. The README has its screenshot. Nothing is left in `TASKS.md` but unproven leads. "None" was checked in-game too. Code: `nowplaying/nowplaying.lua`.
