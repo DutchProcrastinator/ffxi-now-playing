@@ -3,6 +3,8 @@
 NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy XI that shows the title of the current music track as text on screen.
 
 - Drag the text to move it. The position is saved and kept after a restart.
+- The position is the middle of the text, so longer and shorter titles stay in the same place.
+- The text stays on screen while you change zones.
 - Transparent background, nothing in the chat log.
 - Track names come from Windower's own `res/music.lua`.
 
@@ -16,7 +18,7 @@ To load it at every start, add `lua load nowplaying` to `Windower4/scripts/init.
 ## Commands
 - `//np hide` and `//np show` turn the text off and on.
 
-Font, size and colors are in `addons/nowplaying/data/settings.xml`. Run `//lua reload nowplaying` right after editing it.
+Font, size, colors and position (`center`) are in `addons/nowplaying/data/settings.xml`; `display` > `pos` is overwritten by the add-on. Run `//lua reload nowplaying` right after editing it.
 
 ## How it picks the track
 The server sends the zone's music on arrival (packet `0x00A`) and sends changes (packet `0x05F`). The add-on combines these with what your character is doing: day or night, solo or party fight, riding, knocked out, fishing, Mog House.

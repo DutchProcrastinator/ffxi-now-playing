@@ -1,5 +1,5 @@
 -- Runs the add-on against a stand-in Windower: luajit tests/test_nowplaying.lua
-local events, last, box, saved = {}, {}, {visible = false}, 0
+local events, last, box, saved = {}, {}, {visible = false, x = 0, y = 0, width = 0, height = 0}, 0
 local player, info, party = {status = 0, name = 'Hero'}, {logged_in = true, time = 720, mog_house = false}, {party1_count = 1}
 local zone = {['Day Music'] = 109, ['Night Music'] = 110, ['Solo Combat Music'] = 101,
               ['Party Combat Music'] = 215, ['Mount Music'] = 84}
@@ -29,6 +29,12 @@ package.preload.texts = function()
     return {new = function()
         function box:show() self.visible = true end
         function box:hide() self.visible = false end
+        function box:extents() return self.width, self.height end
+        function box:pos(x, y)
+            if not x then return self.x, self.y end
+            self.x, self.y = x, y
+        end
+        function box:register_event(name, f) self[name] = f end
         return box
     end}
 end
@@ -84,12 +90,27 @@ player.status = 5; shows('Song 84', 'chocobo')
 player.status = 4; shows(nil, 'cutscene')
 player.status = 0; chunk(0x05F, change(0, 900)); shows('Song 900', 'music change')
 chunk(0x05F, change(0, 999)); shows('Track #999', 'unknown ID')
-chunk(0x00B, ''); shows(nil, 'zoning')
+chunk(0x00B, ''); shows('Track #999', 'zoning keeps the title up')
+local hero = player
+player = nil; shows('Track #999', 'no player while loading'); player = hero
 chunk(0x00A, visit(2)); shows('Song 109', 'new zone')
 events['addon command']('hide'); shows(nil, 'hide')
 events['addon command']('show'); shows('Song 109', 'show')
 assert(saved == 2, 'show and hide are saved')
-events.logout(); shows(nil, 'logout')
+chunk(0x00B, ''); events['addon command']('hide'); shows(nil, 'hide while zoning')
+events['addon command']('show'); chunk(0x00A, visit(2))
+events.logout(); info.logged_in = false; shows(nil, 'logout'); info.logged_in = true
+
+local function at(x, y, what)
+    events.prerender()
+    assert(box.x == x and box.y == y, what .. ': got ' .. box.x .. ',' .. box.y)
+    print('ok', what)
+end
+at(0, 0, 'not moved before the text is drawn')
+box.width, box.height = 100, 20; at(150, 290, 'centered')
+box.width = 61; at(170, 290, 'shorter title keeps the middle')
+box.drag(box, 500, 40); box.x, box.y = 500, 40; at(500, 40, 'stays where dragged')
+box.width = 101; at(480, 40, 'longer title after a drag')
 
 -- Reloading.
 local function reload() events.unload() load_addon() end

@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.1'
+_addon.version = '1.2'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -14,14 +14,34 @@ local res = require('resources')
 local settings = config.load({
     show = true,
     mountmuzzle = true,   -- follow MountMuzzle's setting; false if you don't load it
+    center = {x = 200, y = 300},  -- where the middle of the text goes
     display = {
-        pos = {x = 20, y = 300},
         bg = {alpha = 0, visible = false},
         padding = 4,
         text = {font = 'Arial', size = 11, stroke = {width = 1}},
     },
 })
 local box = texts.new('Music: ${title|}', settings.display, settings)
+
+local function half_size()
+    local width, height = box:extents()
+    return math.floor((width or 0) / 2), math.floor((height or 0) / 2)
+end
+
+-- The text library places the top left corner, so it is moved whenever the size changes.
+local function center()
+    local half_width, half_height = half_size()
+    if half_width == 0 then return end  -- not drawn yet
+    local x, y = settings.center.x - half_width, settings.center.y - half_height
+    local old_x, old_y = box:pos()
+    if x ~= old_x or y ~= old_y then box:pos(x, y) end
+end
+
+-- The library saves the settings when the mouse is released.
+box:register_event('drag', function(_, x, y)
+    local half_width, half_height = half_size()
+    settings.center.x, settings.center.y = x + half_width, y + half_height
+end)
 
 -- Music types, as numbered in packet 0x05F.
 local DAY, NIGHT, SOLO, PARTY, MOUNT, DEAD, MOG, FISHING = 0, 1, 2, 3, 4, 5, 6, 7
@@ -135,7 +155,11 @@ local function current_song()
 end
 
 local function refresh()
-    local id = settings.show and not zoning and current_song()
+    -- While zoning the old title stays up, so it doesn't blink at every zone change.
+    if settings.show and (zoning or not windower.ffxi.get_player() or not windower.ffxi.get_info().logged_in) then
+        return
+    end
+    local id = settings.show and current_song()
     if not id or id == 0 or id == SILENCE then
         box:hide()
         return
@@ -167,11 +191,11 @@ windower.register_event('incoming chunk', function(id, original, modified)
         music_change(modified)
     elseif id == 0x00B then
         zoning = true
-        box:hide()
     end
 end)
 
 windower.register_event('prerender', function()
+    center()
     local now = os.clock()
     if now - last_check < 0.5 then return end
     last_check = now
