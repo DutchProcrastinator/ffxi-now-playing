@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.5'
+_addon.version = '1.6'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -56,6 +56,15 @@ local zoning = false
 local visit           -- identifies this zone-in
 local last_change     -- the last 0x05F the server sent, in hex
 local last_check = 0
+local event           -- the last cutscene or menu the server started in this zone
+
+-- A cutscene starts its music from a script in the zone's event file, not with a packet.
+local EVENT_PACKETS = {0x032, 0x033, 0x034}
+local ZONE_ACTOR = 0x7FFFFFF0  -- owns the events that belong to no NPC
+
+local function start_event(zone, id, npc)
+    event = {zone = zone, id = id, npc = npc}
+end
 
 local function zone_in(data)
     local packet = packets.parse('incoming', data)
@@ -66,6 +75,14 @@ local function zone_in(data)
     visit = ('%s %s %s %s'):format(tostring(packet['Player']), tostring(packet['Zone']),
         tostring(packet['Timestamp 1']), tostring(packet['Timestamp 2']))
     zoning = false
+    -- A cutscene that plays on arrival comes with the zone packet.
+    event = nil
+    if (packet['Menu Zone'] or 0) ~= 0 then start_event(packet['Menu Zone'], packet['Menu ID']) end
+end
+
+local function event_start(data)
+    local packet = packets.parse('incoming', data)
+    start_event(packet['Zone'], packet['Menu ID'], packet['NPC'])
 end
 
 local function hex(data)
@@ -106,6 +123,134 @@ local function read_state()
         saved.songs[tonumber(type)] = tonumber(song)
     end
     return saved
+end
+
+local function read_at(path, offset, length)
+    local file = io.open(path, 'rb')
+    if not file then return nil end
+    if offset then file:seek('set', offset) end
+    local data = file:read(length or '*a')
+    file:close()
+    return data
+end
+
+-- Little-endian number of `size` bytes at position `at`, counted from 1.
+local function number(data, at, size)
+    local value = 0
+    for i = at + size - 1, at, -1 do
+        value = value * 256 + (data:byte(i) or 0)
+    end
+    return value
+end
+
+-- The game's file tables say where a file is: VTABLE which ROM folder, FTABLE where in it.
+local function event_file(zone)
+    local id = zone < 256 and 5820 + zone or 84735 + zone
+    local root = windower.ffxi_path
+    if not root then return nil end
+    if not root:match('[\\/]$') then root = root .. '/' end
+    for _, n in ipairs({'', '2', '3', '4', '5', '6', '7', '8', '9'}) do
+        local base = n == '' and root or root .. 'ROM' .. n .. '/'
+        local rom = read_at(base .. 'VTABLE' .. n .. '.DAT', id, 1)
+        if rom and #rom == 1 and rom:byte() > 0 then
+            local entry = read_at(base .. 'FTABLE' .. n .. '.DAT', id * 2, 2)
+            if not entry or #entry < 2 then return nil end
+            local value = number(entry, 1, 2)
+            local folder = rom:byte() == 1 and 'ROM' or 'ROM' .. rom:byte()
+            return ('%s%s/%d/%d.DAT'):format(root, folder, math.floor(value / 128), value % 128)
+        end
+    end
+    return nil
+end
+
+-- The scripts in an event file with this event ID, per actor, each with its block's constants.
+local function scripts(data, id)
+    local found = {}
+    local blocks = number(data, 1, 4)
+    if blocks > 4096 then return found end
+    local at = 5 + blocks * 4
+    for i = 1, blocks do
+        local actor, events = number(data, at, 4), number(data, at + 4, 4)
+        local starts, ids = at + 8, at + 8 + events * 2
+        local constants = ids + events * 2
+        local count = number(data, constants, 4)
+        local size_at = constants + 4 + count * 4
+        local size, code = number(data, size_at, 4), size_at + 4
+        for e = 0, events - 1 do
+            if number(data, ids + e * 2, 2) == id then
+                local first, stop = number(data, starts + e * 2, 2), size
+                for other = 0, events - 1 do
+                    local start = number(data, starts + other * 2, 2)
+                    if start > first and start < stop then stop = start end
+                end
+                found[#found + 1] = {actor = actor, code = data:sub(code + first, code + stop - 1),
+                                     constants = constants + 4, count = count}
+                break
+            end
+        end
+        at = at + number(data, 5 + (i - 1) * 4, 4)
+    end
+    return found
+end
+
+-- Opcode 0x5C sets the song of a music slot: 0x5C, slot, then 0x8000 + the song's constant.
+-- Slots 0 and 1 are day and night, which is what plays during a cutscene. The script is searched,
+-- not run, so this can't tell which of its songs is playing now.
+local function script_songs(data, script)
+    local list, seen = {}, {}
+    local code = script.code
+    local at = code:find('\92', 1, true)
+    while at do
+        local mode, operand = code:byte(at + 1), number(code, at + 2, 2)
+        if mode and (mode % 128) <= 1 and operand >= 0x8000 and operand - 0x8000 < script.count then
+            local song = number(data, script.constants + (operand - 0x8000) * 4, 4)
+            if res.music[song] and not seen[song] then
+                seen[song] = true
+                list[#list + 1] = song
+            end
+        end
+        at = code:find('\92', at + 1, true)
+    end
+    return list
+end
+
+local function event_songs()
+    local path = event_file(event.zone)
+    local data = path and read_at(path)
+    if not data then return {} end
+    local found = scripts(data, event.id)
+    local script
+    for _, actor in ipairs({event.npc or ZONE_ACTOR, ZONE_ACTOR}) do
+        for _, candidate in ipairs(found) do
+            if not script and candidate.actor == actor then script = candidate end
+        end
+    end
+    -- On arrival there is no NPC: take the event if only one actor has it.
+    if not script and not event.npc and #found == 1 then script = found[1] end
+    return script and script_songs(data, script) or {}
+end
+
+-- The titles the running cutscene can play, or nil if its script names none.
+local function cutscene_title()
+    local player = windower.ffxi.get_player()
+    if not event or not player or player.status ~= 4 then return nil end
+    if not event.titles then
+        event.titles = {}
+        local own, silent = {}, false
+        -- Scripts end by putting the zone's music back, which is not the cutscene's own.
+        for _, song in ipairs(event_songs()) do
+            if song == 0 then
+                silent = true
+            else
+                event.titles[#event.titles + 1] = res.music[song].en
+                if song ~= songs[DAY] and song ~= songs[NIGHT] then own[#own + 1] = res.music[song].en end
+            end
+        end
+        if #own > 0 then event.titles = own end
+        if #event.titles == 0 and silent then event.titles = {'None'} end
+    end
+    if #event.titles == 0 then return nil end
+    return table.concat(event.titles, ' / ')
 end
 
 -- MountMuzzle replaces the mount music, so what the server sends isn't what plays.
@@ -159,6 +304,12 @@ local function refresh()
     if settings.show and (zoning or not windower.ffxi.get_player() or not windower.ffxi.get_info().logged_in) then
         return
     end
+    local title = settings.show and cutscene_title()
+    if title then
+        box.title = title
+        box:show()
+        return
+    end
     local id = settings.show and current_song()
     if not id then  -- hidden, or the zone's music isn't known
         box:hide()
@@ -185,6 +336,19 @@ windower.register_event('load', function()
         if change and hex(change) ~= saved.change then music_change(change) end
     end
     if change then last_change = hex(change) end
+    -- Loaded during a cutscene: take the latest event the game received, by sequence number.
+    local player = windower.ffxi.get_player()
+    if player and player.status == 4 then
+        local latest, sequence
+        for _, id in ipairs(EVENT_PACKETS) do
+            local data = windower.packets.last_incoming(id)
+            if data and packets.parse('incoming', data)['Zone'] == windower.ffxi.get_info().zone then
+                local number_of = number(data, 3, 2)
+                if not sequence or number_of > sequence then latest, sequence = data, number_of end
+            end
+        end
+        if latest then event_start(latest) end
+    end
     refresh()
 end)
 
@@ -195,8 +359,11 @@ windower.register_event('incoming chunk', function(id, original, modified, injec
         music_change(modified)
         -- A reload compares this with the game's last one, which has no add-on's changes.
         if not injected then last_change = hex(original) end
+    elseif id == 0x032 or id == 0x033 or id == 0x034 then
+        event_start(modified)
     elseif id == 0x00B then
         zoning = true
+        event = nil
     end
 end)
 
@@ -211,6 +378,7 @@ end)
 windower.register_event('logout', function()
     songs = {}
     visit = nil
+    event = nil
     box:hide()
 end)
 

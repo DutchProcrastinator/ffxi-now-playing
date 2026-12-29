@@ -1,5 +1,6 @@
 # DECISIONS.md — Architecture Decision Log
 
+- [2026-12-29] Cutscene titles come from the zone's event file (opcode `0x5C`, slots 0 and 1), found by searching the script's bytes, not running it. Several tracks are all shown; the zone's own songs are left out when there are others. Replaces the "can't be detected" note below.
 - [2026-12-29] No music (track 0, or MountMuzzle's silence) shows as "None" instead of hiding the text — the owner's choice.
 - [2026-12-29] The title stays up in cutscenes, although their own music can't be detected — the owner's choice.
 - [2026-12-29] Font, color and outline copy the BarFiller XP bar (replaces the black outline) — the owner asked for the same font.

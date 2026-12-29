@@ -6,6 +6,7 @@ NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy X
 - The position is the middle of the text, so longer and shorter titles stay in the same place.
 - The text stays on screen while you change zones.
 - Where there is no music, it shows "None".
+- In cutscenes, it shows the track named in the cutscene's script.
 - Transparent background, nothing in the chat log. Same text style as the BarFiller XP bar.
 - Track names come from Windower's own `res/music.lua`.
 
@@ -26,7 +27,8 @@ The server sends the zone's music on arrival (packet `0x00A`) and sends changes 
 
 - While riding it follows the setting of the MountMuzzle add-on, if you have it. The add-on can't tell whether MountMuzzle is loaded: if you have it installed but don't load it, set `mountmuzzle` to `false` in `settings.xml`.
 - The songs of the current zone are kept in `data/state.txt`, so a reload doesn't lose them. When first loaded in the middle of a zone, it doesn't know about earlier music changes there.
-- Music that only the game client starts, as in many cutscenes, may show the wrong title: the add-on then shows the zone's music.
+- Many cutscenes start their music from a script, not from the server. The add-on reads that script from the game's event files. It can't see how far the script has got, so a cutscene with several tracks shows all of them, separated by `/`, not necessarily in the order they play.
+- Where the script names no track (or the music is started some other way), the add-on shows the zone's music. An NPC menu whose script has music can show that title while the menu is open.
 
 **Status:** tested with a stand-in Windower. Not yet verified in-game.
 

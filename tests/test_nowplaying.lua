@@ -3,7 +3,7 @@ local events, last, box, saved = {}, {}, {visible = false, x = 0, y = 0, width =
 local player, info, party = {status = 0, name = 'Hero'}, {logged_in = true, time = 720, mog_house = false}, {party1_count = 1}
 local zone = {['Day Music'] = 109, ['Night Music'] = 110, ['Solo Combat Music'] = 101,
               ['Party Combat Music'] = 215, ['Mount Music'] = 84}
-local names = {}
+local names = {[0] = {en = 'No Music'}}
 for _, id in ipairs({84, 101, 109, 110, 212, 215, 900}) do names[id] = {en = 'Song ' .. id} end
 
 -- Packets are raw strings, as in Windower; parsing looks up their fields.
@@ -155,3 +155,74 @@ end
 reload_after(change(4, 84), change(4, 9999), false, 5, 'None', 'reload after a rewritten change')
 local injected = change(4, 9999)
 reload_after(injected, injected, true, 0, 'Song 109', 'reload after an injected change')
+
+-- Cutscenes: a made-up event file, found through made-up file tables.
+local function le(value, size)
+    local out = ''
+    for _ = 1, size do out = out .. string.char(value % 256) value = math.floor(value / 256) end
+    return out
+end
+local function block(actor, id, constants, code)
+    local out = le(actor, 4) .. le(1, 4) .. le(0, 2) .. le(id, 2) .. le(#constants, 4)
+    for _, c in ipairs(constants) do out = out .. le(c, 4) end
+    return out .. le(#code, 4) .. code .. string.rep('\0', -#code % 4)
+end
+local function set(slot, constant) return string.char(0x5C, slot) .. le(0x8000 + constant, 2) end
+local function dat(blocks)
+    local out = le(#blocks, 4)
+    for _, b in ipairs(blocks) do out = out .. le(#b, 4) end
+    return out .. table.concat(blocks)
+end
+local event_dat = dat({
+    block(7, 200, {900, 0, 109, 101}, set(0, 1) .. set(0, 0) .. set(1, 0) .. set(2, 3) .. set(0, 2)),
+    block(8, 200, {212}, set(0, 0)),
+    block(0x7FFFFFF0, 100, {212, 84, 0}, set(0, 0) .. set(1, 1) .. set(0, 2)),
+    block(0x7FFFFFF0, 101, {0}, set(0, 0)),
+    block(0x7FFFFFF0, 102, {109}, set(0, 0)),
+    block(9, 103, {900}, 'no music here'),
+})
+local files = {
+    ['ffxi/VTABLE.DAT'] = string.rep('\0', 5920) .. '\1',
+    ['ffxi/FTABLE.DAT'] = string.rep('\0', 5920 * 2) .. le(20 * 128 + 17, 2),
+    ['ffxi/ROM/20/17.DAT'] = event_dat,
+}
+local stub_open = io.open
+io.open = function(path, mode)
+    if not path:match('^ffxi/') then return stub_open(path, mode) end
+    local text, at = files[path], 0
+    if not text then return nil end
+    return {
+        seek = function(_, _, offset) at = offset end,
+        read = function(_, n) return n == '*a' and text:sub(at + 1) or text:sub(at + 1, at + n) end,
+        close = function() end,
+    }
+end
+windower.ffxi_path = 'ffxi/'
+info.zone = 100
+local function start(id, npc, sequence)
+    local data = 'ev' .. le(sequence or 1, 2) .. tostring(id) .. ' ' .. tostring(npc)
+    fields[data] = {Zone = 100, ['Menu ID'] = id, NPC = npc}
+    return data
+end
+
+last, state, muzzle_xml = {[0x00A] = visit(1000)}, nil, ''
+player.status, info.time = 0, 720
+load_addon()
+chunk(0x032, start(200, 7)); shows('Song 109', 'event before the status changes')
+player.status = 4; shows('Song 900', "the NPC's cutscene, without silence and zone music")
+chunk(0x034, start(200, 8)); shows('Song 212', 'the same event ID of another NPC')
+chunk(0x033, start(100, 55)); shows('Song 212 / Song 84', 'zone event with two songs')
+chunk(0x032, start(101, 55)); shows('None', 'silent cutscene')
+chunk(0x032, start(102, 55)); shows('Song 109', "only the zone's song")
+chunk(0x032, start(103, 9)); shows('Song 109', 'no music in the script')
+chunk(0x032, start(999, 9)); shows('Song 109', 'unknown event')
+chunk(0x032, start(200, 7)); player.status = 0; shows('Song 109', 'after the cutscene')
+player.status = 4
+chunk(0x00B, ''); chunk(0x00A, visit(1001)); shows('Song 109', 'new zone forgets the event')
+local arrival = visit(1002)
+fields[arrival]['Menu Zone'], fields[arrival]['Menu ID'] = 100, 101
+chunk(0x00A, arrival); shows('None', 'cutscene on arrival')
+last[0x032], last[0x034] = start(100, 55, 5), start(200, 7, 9)
+load_addon(); shows('Song 900', 'loaded during a cutscene: the latest event')
+files['ffxi/ROM/20/17.DAT'] = nil
+load_addon(); shows('Song 109', 'event file missing')
