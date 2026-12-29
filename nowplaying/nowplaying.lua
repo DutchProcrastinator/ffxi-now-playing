@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.7'
+_addon.version = '1.8'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -62,18 +62,8 @@ local event           -- the last cutscene or menu the server started in this zo
 local EVENT_PACKETS = {0x032, 0x033, 0x034}
 local ZONE_ACTOR = 0x7FFFFFF0  -- owns the events that belong to no NPC
 
--- What the server started and what was made of it, to find out why a cutscene's title is wrong.
-local function log(line, ...)
-    local file = io.open(windower.addon_path .. 'data/events.log', 'a')
-    if not file then return end
-    file:write(os.date('%H:%M:%S '), line:format(...), '\n')
-    file:close()
-end
-
-local function start_event(zone, id, npc, source)
+local function start_event(zone, id, npc)
     event = {zone = zone, id = id, npc = npc}
-    log('event %s zone %s npc %s from %s', tostring(id), tostring(zone),
-        npc and ('%08x'):format(npc) or '-', source)
 end
 
 local function zone_in(data)
@@ -87,12 +77,12 @@ local function zone_in(data)
     zoning = false
     -- A cutscene that plays on arrival comes with the zone packet.
     event = nil
-    if (packet['Menu Zone'] or 0) ~= 0 then start_event(packet['Menu Zone'], packet['Menu ID'], nil, 'zone-in') end
+    if (packet['Menu Zone'] or 0) ~= 0 then start_event(packet['Menu Zone'], packet['Menu ID']) end
 end
 
-local function event_start(data, source)
+local function event_start(data)
     local packet = packets.parse('incoming', data)
-    start_event(packet['Zone'], packet['Menu ID'], packet['NPC'], source)
+    start_event(packet['Zone'], packet['Menu ID'], packet['NPC'])
 end
 
 local function hex(data)
@@ -227,10 +217,7 @@ end
 local function event_songs()
     local path = event_file(event.zone)
     local data = path and read_at(path)
-    if not data then
-        log('  no event file: %s', tostring(path))
-        return {}
-    end
+    if not data then return {} end
     local found = scripts(data, event.id)
     local script
     for _, actor in ipairs({event.npc or ZONE_ACTOR, ZONE_ACTOR}) do
@@ -252,12 +239,6 @@ local function event_songs()
             end
         end
     end
-    local actors = {}
-    for _, candidate in ipairs(found) do
-        actors[#actors + 1] = ('%08x:%s'):format(candidate.actor, table.concat(script_songs(data, candidate), ','))
-    end
-    log('  scripts %s; used %s, songs %s', table.concat(actors, ' '),
-        script and ('%08x'):format(script.actor) or 'none', table.concat(songs_found, ','))
     return songs_found
 end
 
@@ -279,7 +260,6 @@ local function cutscene_title()
         end
         if #own > 0 then event.titles = own end
         if #event.titles == 0 and silent then event.titles = {'None'} end
-        log('  shows %s', #event.titles > 0 and table.concat(event.titles, ' / ') or "the zone's music")
     end
     if #event.titles == 0 then return nil end
     return table.concat(event.titles, ' / ')
@@ -368,12 +348,6 @@ windower.register_event('load', function()
         if change and hex(change) ~= saved.change then music_change(change) end
     end
     if change then last_change = hex(change) end
-    log('load %s, status %s, visit %s', _addon.version,
-        tostring((windower.ffxi.get_player() or {}).status), tostring(visit))
-    for _, id in ipairs(EVENT_PACKETS) do
-        local data = windower.packets.last_incoming(id)
-        if data then log('  last 0x%03X %s', id, hex(data)) end
-    end
     -- Loaded during a cutscene: take the latest event the game received, by sequence number.
     local player = windower.ffxi.get_player()
     if player and player.status == 4 then
@@ -385,7 +359,7 @@ windower.register_event('load', function()
                 if not sequence or number_of > sequence then latest, sequence = data, number_of end
             end
         end
-        if latest then event_start(latest, 'reload') end
+        if latest then event_start(latest) end
     end
     refresh()
 end)
@@ -395,11 +369,10 @@ windower.register_event('incoming chunk', function(id, original, modified, injec
         zone_in(modified)
     elseif id == 0x05F then
         music_change(modified)
-        log('music %s', hex(modified))
         -- A reload compares this with the game's last one, which has no add-on's changes.
         if not injected then last_change = hex(original) end
     elseif id == 0x032 or id == 0x033 or id == 0x034 then
-        event_start(modified, ('0x%03X'):format(id))
+        event_start(modified)
     elseif id == 0x00B then
         zoning = true
         event = nil

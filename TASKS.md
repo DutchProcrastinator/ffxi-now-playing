@@ -4,7 +4,6 @@
 - Check the add-on in-game.
 
 ## Immediate Next Steps
-0. Check in-game (1.7): a cutscene shows its track(s), not "None" or the zone's music (the owner).
 1. Check in-game (1.3): the text looks like the XP bar and shows in cutscenes, the text stays up while zoning, stays centered when the title changes, and a dragged position stays after a restart (the owner).
 2. Compare the title with what plays: in a zone, at night, in a solo fight, in a fight with trusts, riding and in the Mog House.
 3. Add a screenshot to `README.md`, with nothing personal in it.
@@ -13,6 +12,7 @@
 - None.
 
 ## Recently Completed
+- [2026-12-29] 1.8: a cutscene title checked in-game (matched); temporary log removed.
 - [2026-12-29] 1.7: cutscene music found in any actor's script for the event; cutscene log (not yet checked in-game).
 - [2026-12-29] 1.6: cutscene titles from the event files (not yet checked in-game).
 - [2026-12-29] 1.5: fixed a wrong title after a reload when MountMuzzle had rewritten or injected a music change (not yet checked in-game).

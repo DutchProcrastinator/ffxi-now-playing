@@ -44,11 +44,7 @@ package.preload.resources = function() return {music = names} end
 -- MountMuzzle's settings file, and the add-on's own state file.
 local muzzle_xml = '<global><muzzle>zone</muzzle></global>'
 local state
-local logged = ''
 io.open = function(path, mode)
-    if path:match('events%.log$') then
-        return {write = function(_, ...) logged = logged .. table.concat({...}) end, close = function() end}
-    end
     local is_state = path:match('state%.txt$')
     if is_state and mode == 'w' then
         state = ''
@@ -234,8 +230,3 @@ last[0x032], last[0x034] = start(100, 55, 5), start(200, 7, 9)
 load_addon(); shows('Song 900', 'loaded during a cutscene: the latest event')
 files['ffxi/ROM/20/17.DAT'] = nil
 load_addon(); shows('Song 109', 'event file missing')
-
-assert(logged:match('event 200 zone 100 npc 00000007 from 0x032'), 'event is logged')
-assert(logged:match('scripts 00000007:0,900,109 00000008:212; used 00000007'), 'scripts are logged')
-assert(logged:match('no event file'), 'missing file is logged')
-print('ok', 'cutscene log')
