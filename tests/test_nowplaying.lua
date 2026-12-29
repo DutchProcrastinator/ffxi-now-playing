@@ -44,7 +44,11 @@ package.preload.resources = function() return {music = names} end
 -- MountMuzzle's settings file, and the add-on's own state file.
 local muzzle_xml = '<global><muzzle>zone</muzzle></global>'
 local state
+local logged = ''
 io.open = function(path, mode)
+    if path:match('events%.log$') then
+        return {write = function(_, ...) logged = logged .. table.concat({...}) end, close = function() end}
+    end
     local is_state = path:match('state%.txt$')
     if is_state and mode == 'w' then
         state = ''
@@ -180,6 +184,8 @@ local event_dat = dat({
     block(0x7FFFFFF0, 101, {0}, set(0, 0)),
     block(0x7FFFFFF0, 102, {109}, set(0, 0)),
     block(9, 103, {900}, 'no music here'),
+    block(10, 104, {900}, 'no music here'),
+    block(11, 104, {900}, set(0, 0)),
 })
 local files = {
     ['ffxi/VTABLE.DAT'] = string.rep('\0', 5920) .. '\1',
@@ -216,6 +222,8 @@ chunk(0x032, start(101, 55)); shows('None', 'silent cutscene')
 chunk(0x032, start(102, 55)); shows('Song 109', "only the zone's song")
 chunk(0x032, start(103, 9)); shows('Song 109', 'no music in the script')
 chunk(0x032, start(999, 9)); shows('Song 109', 'unknown event')
+chunk(0x032, start(104, 10)); shows('Song 900', "the music is in another actor's script")
+chunk(0x032, start(104, 55)); shows('Song 900', 'the named actor has no script')
 chunk(0x032, start(200, 7)); player.status = 0; shows('Song 109', 'after the cutscene')
 player.status = 4
 chunk(0x00B, ''); chunk(0x00A, visit(1001)); shows('Song 109', 'new zone forgets the event')
@@ -226,3 +234,8 @@ last[0x032], last[0x034] = start(100, 55, 5), start(200, 7, 9)
 load_addon(); shows('Song 900', 'loaded during a cutscene: the latest event')
 files['ffxi/ROM/20/17.DAT'] = nil
 load_addon(); shows('Song 109', 'event file missing')
+
+assert(logged:match('event 200 zone 100 npc 00000007 from 0x032'), 'event is logged')
+assert(logged:match('scripts 00000007:0,900,109 00000008:212; used 00000007'), 'scripts are logged')
+assert(logged:match('no event file'), 'missing file is logged')
+print('ok', 'cutscene log')
