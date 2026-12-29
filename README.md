@@ -5,7 +5,7 @@ NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy X
 - Drag the text to move it. The position is saved and kept after a restart.
 - The position is the middle of the text, so longer and shorter titles stay in the same place.
 - The text stays on screen while you change zones.
-- Transparent background, nothing in the chat log.
+- Transparent background, nothing in the chat log. Same text style as the BarFiller XP bar.
 - Track names come from Windower's own `res/music.lua`.
 
 ## Install
@@ -25,8 +25,7 @@ The server sends the zone's music on arrival (packet `0x00A`) and sends changes 
 
 - While riding it follows the setting of the MountMuzzle add-on, if you have it. The add-on can't tell whether MountMuzzle is loaded: if you have it installed but don't load it, set `mountmuzzle` to `false` in `settings.xml`.
 - The songs of the current zone are kept in `data/state.txt`, so a reload doesn't lose them. When first loaded in the middle of a zone, it doesn't know about earlier music changes there.
-- It hides during cutscenes.
-- Music that only the game client starts may show the wrong title.
+- Music that only the game client starts, as in many cutscenes, may show the wrong title: the add-on then shows the zone's music.
 
 **Status:** tested with a stand-in Windower. Not yet verified in-game.
 

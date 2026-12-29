@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.2'
+_addon.version = '1.3'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -18,7 +18,9 @@ local settings = config.load({
     display = {
         bg = {alpha = 0, visible = false},
         padding = 4,
-        text = {font = 'Arial', size = 11, stroke = {width = 1}},
+        -- The look of the BarFiller XP bar.
+        text = {font = 'sans-serif', size = 12, red = 253, green = 252, blue = 250,
+                stroke = {width = 1, alpha = 127, red = 136, green = 97, blue = 18}},
     },
 })
 local box = texts.new('Music: ${title|}', settings.display, settings)
@@ -131,7 +133,6 @@ local function current_song()
     local status = player.status
 
     local mounted = status == 5 or status == 85
-    if status == 4 then return nil end  -- cutscenes play their own music
 
     local day = info.time >= 6 * 60 and info.time < 18 * 60
     local idle = songs[day and DAY or NIGHT]
