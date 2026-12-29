@@ -1,17 +1,17 @@
 # TASKS.md — Project State & Continuity Tracker
 
 ## Current Focus
-- Check the add-on in-game.
+- Finish the README.
 
 ## Immediate Next Steps
-1. Check in-game (1.3): the text looks like the XP bar and shows in cutscenes, the text stays up while zoning, stays centered when the title changes, and a dragged position stays after a restart (the owner).
-2. Compare the title with what plays: in a zone, at night, in a solo fight, in a fight with trusts, riding and in the Mog House.
-3. Add a screenshot to `README.md`, with nothing personal in it.
+1. Add a screenshot to `README.md`, with nothing personal in it.
+2. Check in-game: following MountMuzzle (1.1, 1.5) and "None" where there is no music (1.4).
 
 ## Active Bugs / Blockers
 - None.
 
 ## Recently Completed
+- [2026-12-29] Checked in-game (the owner): look, zoning, position, titles (zone, night, solo and trust fights, riding, Mog House) and a reload in a cutscene. This replaces the "not yet checked" notes below for those.
 - [2026-12-29] 1.9: fixed a reload during a cutscene taking an older menu or event, also after the packet counter wraps (not checked in-game).
 - [2026-12-29] 1.8: a cutscene title checked in-game (matched); temporary log removed.
 - [2026-12-29] 1.7: cutscene music found in any actor's script for the event; cutscene log (not yet checked in-game).
