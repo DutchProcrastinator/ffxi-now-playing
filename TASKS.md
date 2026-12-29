@@ -17,6 +17,7 @@
 - Checked without findings: all 299 real event files parse without errors, fishing statuses match `res/statuses.lua`, the settings library reloads each character's section at login.
 
 ## Recently Completed
+- [2026-12-30] Checked in-game (the owner): 1.11 writes the character's state file and the title stays after a reload (one client; two at once not checked).
 - [2026-12-30] README screenshot, cropped to the title only.
 - [2026-12-30] Checked in-game (the owner): "None" in a zone with no music, fight music during a fight, then "None" again.
 - [2026-12-30] 1.11: one state file per character, so another client can't overwrite it (stand-in Windower only).

@@ -15,7 +15,7 @@
 - The installed copy is `Windower4/addons/nowplaying/` in the Lumoria prefix (`/mnt/Games/Lumoria/pfx/drive_c/`). It is a copy: after a change, copy `nowplaying/nowplaying.lua` there and run `//lua reload nowplaying`.
 - 1.10: a slot byte of `0x80`/`0x81` is no longer read as music (537 scripts in the real files showed titles they never set). Stand-in Windower and real event files only. Copied to the installed folder.
 
-- 1.11: the zone songs are kept in `data/state_<player ID>.txt`, one per character. Stand-in Windower only. Copied to the installed folder; an old `data/state.txt` is no longer read.
+- 1.11: the zone songs are kept in `data/state_<player ID>.txt`, one per character. Checked in-game with one client (the owner): the file is written and the title stays after a reload. Copied to the installed folder; an old `data/state.txt` is no longer read.
 
 ## Next Step
 - The owner checked look, position, titles and a cutscene reload in-game. The README has its screenshot. Nothing is left in `TASKS.md` but unproven leads. "None" was checked in-game too. Code: `nowplaying/nowplaying.lua`.
