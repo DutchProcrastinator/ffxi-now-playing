@@ -18,4 +18,4 @@
 - 1.11: the zone songs are kept in `data/state_<player ID>.txt`, one per character. Stand-in Windower only. Copied to the installed folder; an old `data/state.txt` is no longer read.
 
 ## Next Step
-- The owner checked look, position, titles and a cutscene reload in-game. Left: a README screenshot, and the "None" check (`TASKS.md`). Code: `nowplaying/nowplaying.lua`.
+- The owner checked look, position, titles and a cutscene reload in-game. Left: a README screenshot (`TASKS.md`). "None" was checked in-game too. Code: `nowplaying/nowplaying.lua`.
