@@ -10,6 +10,12 @@
 ## Active Bugs / Blockers
 - None.
 
+## Bug hunt leads (2026-12-30, unproven)
+- `data/state.txt` is shared by all characters: with two clients, one unloading overwrites the other's zone songs before it loads again.
+- A zone with battle music 0 shows "None" in fights; what the game plays then is not checked.
+- A script is cut off at the next event's start; jumps into other code are not followed.
+- Not covered: real packet parsing (needs Windower's `pack`), MountMuzzle's `custom` muzzle in-game.
+
 ## Recently Completed
 - [2026-12-30] 1.10: fixed titles that never play in scripts where plain data looked like the music instruction (checked against all real event files, not in-game).
 - [2026-12-30] Checked in-game (the owner): following MountMuzzle while riding, also after a reload.
