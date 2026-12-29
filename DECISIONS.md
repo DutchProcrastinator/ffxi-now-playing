@@ -1,5 +1,6 @@
 # DECISIONS.md — Architecture Decision Log
 
+- [2026-12-29] No music (track 0, or MountMuzzle's silence) shows as "None" instead of hiding the text — the owner's choice.
 - [2026-12-29] The title stays up in cutscenes, although their own music can't be detected — the owner's choice.
 - [2026-12-29] Font, color and outline copy the BarFiller XP bar (replaces the black outline) — the owner asked for the same font.
 - [2026-12-29] The saved position is the middle of the text (`center`), so title length doesn't move it. A position from 1.1 or older is not converted: drag once.

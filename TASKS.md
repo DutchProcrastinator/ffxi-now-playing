@@ -12,6 +12,7 @@
 - None.
 
 ## Recently Completed
+- [2026-12-29] 1.4: shows "None" where there is no music (not yet checked in-game).
 - [2026-12-29] 1.3: XP bar's text style, title shown in cutscenes (not yet checked in-game).
 - [2026-12-29] 1.2: text stays up while zoning, position is its middle (not yet checked in-game).
 - [2026-12-29] 1.1: fixed wrong titles after a reload, while crafting or sitting, and with MountMuzzle (not yet checked in-game).

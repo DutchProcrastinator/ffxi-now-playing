@@ -3,6 +3,7 @@
 ## Completed
 - Moved the add-on from the Windower folder into this repository, with a test and project notes.
 - 1.1: five wrong-title bugs fixed, with tests. Copied to the installed folder.
+- 1.4: shows "None" where there is no music.
 
 ## Current State
 - On `main`, pushed to GitHub. Not verified in-game.

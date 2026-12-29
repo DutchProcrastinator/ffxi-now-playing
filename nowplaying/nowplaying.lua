@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.3'
+_addon.version = '1.4'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -161,12 +161,16 @@ local function refresh()
         return
     end
     local id = settings.show and current_song()
-    if not id or id == 0 or id == SILENCE then
+    if not id then  -- hidden, or the zone's music isn't known
         box:hide()
         return
     end
-    local song = res.music[id]
-    box.title = song and song.en or ('Track #' .. id)
+    if id == 0 or id == SILENCE then
+        box.title = 'None'
+    else
+        local song = res.music[id]
+        box.title = song and song.en or ('Track #' .. id)
+    end
     box:show()
 end
 

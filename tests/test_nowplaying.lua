@@ -90,6 +90,8 @@ player.status = 5; shows('Song 84', 'chocobo')
 player.status = 4; shows('Song 109', 'cutscene')
 player.status = 0; chunk(0x05F, change(0, 900)); shows('Song 900', 'music change')
 chunk(0x05F, change(0, 999)); shows('Track #999', 'unknown ID')
+chunk(0x05F, change(0, 0)); shows('None', 'no music')
+chunk(0x05F, change(0, 999)); shows('Track #999', 'music back')
 chunk(0x00B, ''); shows('Track #999', 'zoning keeps the title up')
 local hero = player
 player = nil; shows('Track #999', 'no player while loading'); player = hero
@@ -131,9 +133,9 @@ for _, status in ipairs({44, 47, 48}) do player.status = status; shows('Song 109
 for _, status in ipairs({38, 43, 50, 62}) do player.status = status; shows('Song 900', 'fishing: ' .. status) end
 
 -- MountMuzzle.
-player.status = 5; chunk(0x05F, change(4, 9999)); shows(nil, 'silent chocobo')
+player.status = 5; chunk(0x05F, change(4, 9999)); shows('None', 'silent chocobo')
 chunk(0x05F, change(4, 84))
 player.status = 85; shows('Song 109', 'global muzzle')
 muzzle_xml = '<global><muzzle>zone</muzzle></global><hero><muzzle>chocobo</muzzle></hero>'
 shows('Song 212', "character's own muzzle, changed while riding")
-muzzle_xml = '<global><muzzle>silent</muzzle></global>'; shows(nil, 'silent muzzle')
+muzzle_xml = '<global><muzzle>silent</muzzle></global>'; shows('None', 'silent muzzle')

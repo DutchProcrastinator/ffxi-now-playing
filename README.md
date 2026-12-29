@@ -5,6 +5,7 @@ NowPlaying, a [Windower 4](https://www.windower.net/) add-on for Final Fantasy X
 - Drag the text to move it. The position is saved and kept after a restart.
 - The position is the middle of the text, so longer and shorter titles stay in the same place.
 - The text stays on screen while you change zones.
+- Where there is no music, it shows "None".
 - Transparent background, nothing in the chat log. Same text style as the BarFiller XP bar.
 - Track names come from Windower's own `res/music.lua`.
 
