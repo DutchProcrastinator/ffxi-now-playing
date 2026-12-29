@@ -44,15 +44,15 @@ package.preload.resources = function() return {music = names} end
 
 -- MountMuzzle's settings file, and the add-on's own state file.
 local muzzle_xml = '<global><muzzle>zone</muzzle></global>'
-local state
+local states = {}
 io.open = function(path, mode)
-    local is_state = path:match('state%.txt$')
+    local is_state = path:match('state[_%d]*%.txt$')
     if is_state and mode == 'w' then
-        state = ''
-        return {write = function(_, ...) state = state .. table.concat({...}) end, close = function() end}
+        states[path] = ''
+        return {write = function(_, ...) states[path] = states[path] .. table.concat({...}) end, close = function() end}
     end
     local text = muzzle_xml
-    if is_state then text = state end
+    if is_state then text = states[path] end
     if not text then return nil end
     return {read = function() return text end, close = function() end}
 end
@@ -65,8 +65,8 @@ local function load_addon()
     dofile((arg[0]:match('^(.*)/') or '.') .. '/../nowplaying/nowplaying.lua')
     events.load()
 end
-local function visit(time, sequence)
-    local t = {['Timestamp 1'] = time, ['Timestamp 2'] = time, Zone = 100, Player = 1}
+local function visit(time, sequence, player_id)
+    local t = {['Timestamp 1'] = time, ['Timestamp 2'] = time, Zone = 100, Player = player_id or 1}
     for k, v in pairs(zone) do t[k] = v end
     return raw(t, sequence)
 end
@@ -118,7 +118,7 @@ box.width = 101; at(480, 40, 'longer title after a drag')
 -- Reloading.
 local function reload() events.unload() load_addon() end
 last[0x05F] = change(0, 900)
-state = nil
+states = {}
 load_addon(); shows('Song 109', 'old change from an earlier zone is ignored')
 last[0x05F] = change(0, 212); chunk(0x05F, last[0x05F])
 last[0x05F] = change(6, 215); chunk(0x05F, last[0x05F])
@@ -127,6 +127,17 @@ events.unload(); last[0x05F] = change(0, 900); load_addon()
 shows('Song 900', 'change while unloaded')
 events.unload(); last[0x00A] = visit(3); load_addon()
 shows('Song 109', 'new zone while unloaded')
+
+-- Two clients share the add-on folder: the other character's unload keeps these songs.
+local mine, theirs = visit(4), visit(4, 0, 2)
+states, last = {}, {[0x00A] = mine}
+load_addon()
+chunk(0x05F, change(0, 212)); last[0x05F] = change(6, 215); chunk(0x05F, last[0x05F])
+events.unload()
+last = {[0x00A] = theirs}; load_addon(); events.unload()
+last = {[0x00A] = mine, [0x05F] = change(6, 215)}; load_addon()
+shows('Song 212', "another character's unload keeps this one's songs")
+chunk(0x05F, change(0, 109))
 
 -- Fishing music only while fishing.
 chunk(0x05F, change(7, 900))
@@ -145,7 +156,7 @@ muzzle_xml = '<global><muzzle>silent</muzzle></global>'; shows('None', 'silent m
 local function reload_after(original, modified, injected, status, want, what)
     last[0x00A] = visit(10 + count)
     last[0x05F] = change(0, 900)  -- left over from an earlier zone
-    state = nil
+    states = {}
     load_addon()
     chunk(0x00A, last[0x00A])
     if not injected then last[0x05F] = original end
@@ -210,7 +221,7 @@ local function start(id, npc, sequence)
     return data
 end
 
-last, state, muzzle_xml = {[0x00A] = visit(1000)}, nil, ''
+last, states, muzzle_xml = {[0x00A] = visit(1000)}, {}, ''
 player.status, info.time = 0, 720
 load_addon()
 chunk(0x032, start(200, 7)); shows('Song 109', 'event before the status changes')

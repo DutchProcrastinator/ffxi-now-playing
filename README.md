@@ -26,7 +26,7 @@ Font, size, colors and position (`center`) are in `addons/nowplaying/data/settin
 The server sends the zone's music on arrival (packet `0x00A`) and sends changes (packet `0x05F`). The add-on combines these with what your character is doing: day or night, solo or party fight, riding, knocked out, fishing, Mog House.
 
 - While riding it follows the setting of the MountMuzzle add-on, if you have it. The add-on can't tell whether MountMuzzle is loaded: if you have it installed but don't load it, set `mountmuzzle` to `false` in `settings.xml`.
-- The songs of the current zone are kept in `data/state.txt`, so a reload doesn't lose them. When first loaded in the middle of a zone, it doesn't know about earlier music changes there.
+- The songs of the current zone are kept in a `data/state_<number>.txt` per character, so a reload doesn't lose them. When first loaded in the middle of a zone, it doesn't know about earlier music changes there.
 - Many cutscenes start their music from a script, not from the server. The add-on reads that script from the game's event files. It can't see how far the script has got, so a cutscene with several tracks shows all of them, separated by `/`, not necessarily in the order they play.
 - Where the script names no track (or the music is started some other way), the add-on shows the zone's music. An NPC menu whose script has music can show that title while the menu is open.
 

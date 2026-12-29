@@ -9,7 +9,7 @@
 - [2026-12-29] Font, color and outline copy the BarFiller XP bar (replaces the black outline) — the owner asked for the same font.
 - [2026-12-29] The saved position is the middle of the text (`center`), so title length doesn't move it. A position from 1.1 or older is not converted: drag once.
 - [2026-12-29] The old title stays up while zoning — the owner asked for no blinking.
-- [2026-12-29] A reload restores the zone's songs from `data/state.txt`, not from the last `0x05F` alone: that may be from an earlier zone, and packets give no dependable order across zones.
+- [2026-12-29] A reload restores the zone's songs from `data/state.txt` (since 1.11 one `data/state_<player ID>.txt` per character, as clients share the folder), not from the last `0x05F` alone: that may be from an earlier zone, and packets give no dependable order across zones.
 - [2026-12-29] Following MountMuzzle is a setting (`mountmuzzle`): an add-on can't tell whether another one is loaded.
 - [2026-12-29] Draggable on-screen text, not chat messages — the owner's choice.
 - [2026-12-29] The track is worked out from packets `0x00A` and `0x05F` and the character's status, with names from Windower's `res/music.lua`.

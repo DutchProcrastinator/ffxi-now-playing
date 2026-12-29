@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.10'
+_addon.version = '1.11'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -95,9 +95,10 @@ local function music_change(data)
 end
 
 -- A reload loses the music changes of this zone, and the game only keeps the last 0x05F, which
--- may be from an earlier zone. So the songs are written down on unload.
+-- may be from an earlier zone. So the songs are written down on unload, in a file per character:
+-- other clients use the same folder.
 local function state_path()
-    return windower.addon_path .. 'data/state.txt'
+    return windower.addon_path .. 'data/state_' .. visit:match('^%S+') .. '.txt'
 end
 
 local function save_state()
@@ -112,6 +113,7 @@ local function save_state()
 end
 
 local function read_state()
+    if not visit then return nil end
     local file = io.open(state_path(), 'r')
     if not file then return nil end
     local text = file:read('*a')
