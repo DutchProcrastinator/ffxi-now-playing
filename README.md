@@ -30,7 +30,7 @@ The server sends the zone's music on arrival (packet `0x00A`) and sends changes 
 - Many cutscenes start their music from a script, not from the server. The add-on reads that script from the game's event files. It can't see how far the script has got, so a cutscene with several tracks shows all of them, separated by `/`, not necessarily in the order they play.
 - Where the script names no track (or the music is started some other way), the add-on shows the zone's music. An NPC menu whose script has music can show that title while the menu is open.
 
-**Status:** tested in-game: the text's look and position, titles in a zone, at night, in fights, while riding, in the Mog House and in cutscenes, and a reload during a cutscene. Following MountMuzzle and showing "None" are only tested with a stand-in Windower.
+**Status:** tested in-game: the text's look and position, titles in a zone, at night, in fights, while riding (also following MountMuzzle), in the Mog House and in cutscenes, and a reload during a cutscene. Showing "None" is only tested with a stand-in Windower.
 
 ## Development
     luajit tests/test_nowplaying.lua

@@ -5,12 +5,13 @@
 
 ## Immediate Next Steps
 1. Add a screenshot to `README.md`, with nothing personal in it.
-2. Check in-game: following MountMuzzle (1.1, 1.5) and "None" where there is no music (1.4).
+2. Check in-game: "None" where there is no music (1.4).
 
 ## Active Bugs / Blockers
 - None.
 
 ## Recently Completed
+- [2026-12-30] Checked in-game (the owner): following MountMuzzle while riding, also after a reload.
 - [2026-12-29] Checked in-game (the owner): look, zoning, position, titles (zone, night, solo and trust fights, riding, Mog House) and a reload in a cutscene. This replaces the "not yet checked" notes below for those.
 - [2026-12-29] 1.9: fixed a reload during a cutscene taking an older menu or event, also after the packet counter wraps (not checked in-game).
 - [2026-12-29] 1.8: a cutscene title checked in-game (matched); temporary log removed.

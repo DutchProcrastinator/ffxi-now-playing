@@ -15,4 +15,4 @@
 - The installed copy is `Windower4/addons/nowplaying/` in the Lumoria prefix (`/mnt/Games/Lumoria/pfx/drive_c/`). It is a copy: after a change, copy `nowplaying/nowplaying.lua` there and run `//lua reload nowplaying`.
 
 ## Next Step
-- The owner checked look, position, titles and a cutscene reload in-game. Left: a README screenshot, and the MountMuzzle and "None" checks (`TASKS.md`). Code: `nowplaying/nowplaying.lua`.
+- The owner checked look, position, titles and a cutscene reload in-game. Left: a README screenshot, and the "None" check (`TASKS.md`). Code: `nowplaying/nowplaying.lua`.
