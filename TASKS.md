@@ -11,12 +11,14 @@
 - None.
 
 ## Bug hunt leads (2026-12-30, unproven)
-- `data/state.txt` is shared by all characters: with two clients, one unloading overwrites the other's zone songs before it loads again.
 - A zone with battle music 0 shows "None" in fights; what the game plays then is not checked.
 - A script is cut off at the next event's start; jumps into other code are not followed.
-- Not covered: real packet parsing (needs Windower's `pack`), MountMuzzle's `custom` muzzle in-game.
+- Not covered: real packet parsing (needs Windower's `pack`; the field names were compared with `libs/packets/fields.lua`), MountMuzzle's `custom` muzzle in-game.
+- A cutscene status without a new event packet would reuse the last event's titles; no such case is known.
+- Checked without findings: all 299 real event files parse without errors, fishing statuses match `res/statuses.lua`, the settings library reloads each character's section at login.
 
 ## Recently Completed
+- [2026-12-30] 1.11: one state file per character, so another client can't overwrite it (stand-in Windower only).
 - [2026-12-30] 1.10: fixed titles that never play in scripts where plain data looked like the music instruction (checked against all real event files, not in-game).
 - [2026-12-30] Checked in-game (the owner): following MountMuzzle while riding, also after a reload.
 - [2026-12-29] Checked in-game (the owner): look, zoning, position, titles (zone, night, solo and trust fights, riding, Mog House) and a reload in a cutscene. This replaces the "not yet checked" notes below for those.
