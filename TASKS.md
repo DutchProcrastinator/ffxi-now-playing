@@ -4,7 +4,7 @@
 - Check the add-on in-game.
 
 ## Immediate Next Steps
-0. Read `data/events.log` after the next cutscene. Check in-game (1.7): a cutscene shows its track(s), not "None" or the zone's music (the owner).
+0. Check in-game (1.7): a cutscene shows its track(s), not "None" or the zone's music (the owner).
 1. Check in-game (1.3): the text looks like the XP bar and shows in cutscenes, the text stays up while zoning, stays centered when the title changes, and a dragged position stays after a restart (the owner).
 2. Compare the title with what plays: in a zone, at night, in a solo fight, in a fight with trusts, riding and in the Mog House.
 3. Add a screenshot to `README.md`, with nothing personal in it.
