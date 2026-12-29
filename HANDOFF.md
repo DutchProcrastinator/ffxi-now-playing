@@ -1,0 +1,11 @@
+# HANDOFF.md
+
+## Completed
+- Moved the add-on from the Windower folder into this repository, with a test and project notes.
+
+## Current State
+- On `main`, pushed to GitHub. Not verified in-game.
+- The installed copy is `Windower4/addons/nowplaying/` in the Lumoria prefix (`/mnt/Games/Lumoria/pfx/drive_c/`). It is a copy: after a change, copy `nowplaying/nowplaying.lua` there and run `//lua reload nowplaying`.
+
+## Next Step
+- The owner checks position saving and titles in-game (`TASKS.md`). Code: `nowplaying/nowplaying.lua`.

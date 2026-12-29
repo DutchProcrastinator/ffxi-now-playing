@@ -1,0 +1,16 @@
+# TASKS.md — Project State & Continuity Tracker
+
+## Current Focus
+- Check the add-on in-game.
+
+## Immediate Next Steps
+1. Check that a dragged position stays after a restart (the owner).
+2. Compare the title with what plays: in a zone, at night, in a solo fight, in a fight with trusts, riding and in the Mog House.
+3. Add a screenshot to `README.md`, with nothing personal in it.
+
+## Active Bugs / Blockers
+- None.
+
+## Recently Completed
+- [2026-12-29] Initialized project scaffold and repository.
+- [2026-12-29] Add-on written, with a transparent background (tested with a stand-in Windower).
