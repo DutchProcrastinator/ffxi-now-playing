@@ -11,6 +11,7 @@
 - On `main`, pushed to GitHub. 1.6 showed "None" in a cutscene in-game (the owner).
 - 1.7: takes the music from any actor's script under the event ID (reproduced with the real zone 82 files), Copied to the installed folder. The log of a real cutscene (zone 82, event 203) confirmed this was the cause: the named actor has no script. The owner confirmed the title matched.
 - 1.8: the temporary event log is removed. Copied to the installed folder.
+- 1.9: a reload during a cutscene ignores events older than the zone packet and handles the sequence counter wrapping (stand-in Windower only). Copied to the installed folder.
 - The installed copy is `Windower4/addons/nowplaying/` in the Lumoria prefix (`/mnt/Games/Lumoria/pfx/drive_c/`). It is a copy: after a change, copy `nowplaying/nowplaying.lua` there and run `//lua reload nowplaying`.
 
 ## Next Step

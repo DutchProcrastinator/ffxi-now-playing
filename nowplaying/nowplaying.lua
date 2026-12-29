@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.8'
+_addon.version = '1.9'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -336,6 +336,11 @@ local function refresh()
     box:show()
 end
 
+-- The packet counter is 16 bits and starts over, so "newer" means less than half a round ahead.
+local function newer(a, b)
+    return (a - b) % 0x10000 < 0x8000
+end
+
 windower.register_event('load', function()
     -- Loaded while already in a zone: use the last packets the game received.
     local zone = windower.packets.last_incoming(0x00A)
@@ -348,15 +353,19 @@ windower.register_event('load', function()
         if change and hex(change) ~= saved.change then music_change(change) end
     end
     if change then last_change = hex(change) end
-    -- Loaded during a cutscene: take the latest event the game received, by sequence number.
+    -- Loaded during a cutscene: take the latest event the game received since the zone packet,
+    -- by sequence number. An older one is from an earlier visit.
     local player = windower.ffxi.get_player()
     if player and player.status == 4 then
         local latest, sequence
+        local arrival = zone and number(zone, 3, 2)
         for _, id in ipairs(EVENT_PACKETS) do
             local data = windower.packets.last_incoming(id)
             if data and packets.parse('incoming', data)['Zone'] == windower.ffxi.get_info().zone then
                 local number_of = number(data, 3, 2)
-                if not sequence or number_of > sequence then latest, sequence = data, number_of end
+                if (not arrival or newer(number_of, arrival)) and (not sequence or newer(number_of, sequence)) then
+                    latest, sequence = data, number_of
+                end
             end
         end
         if latest then event_start(latest) end

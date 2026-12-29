@@ -1,5 +1,6 @@
 # DECISIONS.md — Architecture Decision Log
 
+- [2026-12-29] A reload during a cutscene orders packets by their 16-bit sequence number, within half a round of the zone packet. An event more than 32768 packets after arrival is not found, and the title is then the arrival's or the zone's.
 - [2026-12-29] An event ID is shared by every actor in a scene: if the named actor's script has no music, the others' scripts are used. May show a title for an unrelated event with the same ID.
 - [2026-12-29] Cutscene titles come from the zone's event file (opcode `0x5C`, slots 0 and 1), found by searching the script's bytes, not running it. Several tracks are all shown; the zone's own songs are left out when there are others. Replaces the "can't be detected" note below.
 - [2026-12-29] No music (track 0, or MountMuzzle's silence) shows as "None" instead of hiding the text — the owner's choice.

@@ -8,9 +8,10 @@ for _, id in ipairs({84, 101, 109, 110, 212, 215, 900}) do names[id] = {en = 'So
 
 -- Packets are raw strings, as in Windower; parsing looks up their fields.
 local fields, count = {}, 0
-local function raw(t)
+local function raw(t, sequence)
     count = count + 1
-    local data = 'packet ' .. count
+    sequence = sequence or 0
+    local data = 'pk' .. string.char(sequence % 256, math.floor(sequence / 256)) .. count
     fields[data] = t
     return data
 end
@@ -64,10 +65,10 @@ local function load_addon()
     dofile((arg[0]:match('^(.*)/') or '.') .. '/../nowplaying/nowplaying.lua')
     events.load()
 end
-local function visit(time)
+local function visit(time, sequence)
     local t = {['Timestamp 1'] = time, ['Timestamp 2'] = time, Zone = 100, Player = 1}
     for k, v in pairs(zone) do t[k] = v end
-    return raw(t)
+    return raw(t, sequence)
 end
 local function change(type, song) return raw({['BGM Type'] = type, ['Song ID'] = song}) end
 
@@ -228,5 +229,14 @@ fields[arrival]['Menu Zone'], fields[arrival]['Menu ID'] = 100, 101
 chunk(0x00A, arrival); shows('None', 'cutscene on arrival')
 last[0x032], last[0x034] = start(100, 55, 5), start(200, 7, 9)
 load_addon(); shows('Song 900', 'loaded during a cutscene: the latest event')
+local function loaded(zone_sequence, menu, early, late, want, what)
+    local arrival = visit(2000 + zone_sequence, zone_sequence)
+    if menu then fields[arrival]['Menu Zone'], fields[arrival]['Menu ID'] = 100, menu end
+    last = {[0x00A] = arrival, [0x032] = early, [0x034] = late}
+    load_addon(); shows(want, what)
+end
+loaded(10, 101, start(100, 55, 3), nil, 'None', 'an event older than the zone packet is ignored')
+loaded(65000, nil, start(100, 55, 65530), start(200, 7, 4), 'Song 900', 'latest event after the counter wraps')
+loaded(65000, 101, start(100, 55, 4), nil, 'Song 212 / Song 84', 'event newer than the zone packet, across the wrap')
 files['ffxi/ROM/20/17.DAT'] = nil
 load_addon(); shows('Song 109', 'event file missing')

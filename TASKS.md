@@ -12,6 +12,7 @@
 - None.
 
 ## Recently Completed
+- [2026-12-29] 1.9: fixed a reload during a cutscene taking an older menu or event, also after the packet counter wraps (not checked in-game).
 - [2026-12-29] 1.8: a cutscene title checked in-game (matched); temporary log removed.
 - [2026-12-29] 1.7: cutscene music found in any actor's script for the event; cutscene log (not yet checked in-game).
 - [2026-12-29] 1.6: cutscene titles from the event files (not yet checked in-game).
