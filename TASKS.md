@@ -4,7 +4,7 @@
 - Finish the README.
 
 ## Immediate Next Steps
-1. Add a screenshot to `README.md`, with nothing personal in it.
+1. Add a screenshot to `README.md`, with nothing personal in it. Take it with `//screenshot png`: the PrtScn and F12 binds use `hide`, which leaves the text out. Crop to the title only (names and chat must not show).
 
 ## Active Bugs / Blockers
 - None.
