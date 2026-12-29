@@ -183,6 +183,8 @@ local event_dat = dat({
     block(9, 103, {900}, 'no music here'),
     block(10, 104, {900}, 'no music here'),
     block(11, 104, {900}, set(0, 0)),
+    -- A list of constants 92 and 0: its bytes 5C 80 00 80 look like the music opcode.
+    block(12, 105, {900}, '\92\128\0\128\92\129\0\128'),
 })
 local files = {
     ['ffxi/VTABLE.DAT'] = string.rep('\0', 5920) .. '\1',
@@ -221,6 +223,7 @@ chunk(0x032, start(103, 9)); shows('Song 109', 'no music in the script')
 chunk(0x032, start(999, 9)); shows('Song 109', 'unknown event')
 chunk(0x032, start(104, 10)); shows('Song 900', "the music is in another actor's script")
 chunk(0x032, start(104, 55)); shows('Song 900', 'the named actor has no script')
+chunk(0x032, start(105, 12)); shows('Song 109', 'operand bytes are not a music instruction')
 chunk(0x032, start(200, 7)); player.status = 0; shows('Song 109', 'after the cutscene')
 player.status = 4
 chunk(0x00B, ''); chunk(0x00A, visit(1001)); shows('Song 109', 'new zone forgets the event')

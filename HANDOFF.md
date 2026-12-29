@@ -13,6 +13,7 @@
 - 1.8: the temporary event log is removed. Copied to the installed folder.
 - 1.9: a reload during a cutscene ignores events older than the zone packet and handles the sequence counter wrapping (stand-in Windower only). Copied to the installed folder.
 - The installed copy is `Windower4/addons/nowplaying/` in the Lumoria prefix (`/mnt/Games/Lumoria/pfx/drive_c/`). It is a copy: after a change, copy `nowplaying/nowplaying.lua` there and run `//lua reload nowplaying`.
+- 1.10: a slot byte of `0x80`/`0x81` is no longer read as music (537 scripts in the real files showed titles they never set). Stand-in Windower and real event files only. Copied to the installed folder.
 
 ## Next Step
 - The owner checked look, position, titles and a cutscene reload in-game. Left: a README screenshot, and the "None" check (`TASKS.md`). Code: `nowplaying/nowplaying.lua`.

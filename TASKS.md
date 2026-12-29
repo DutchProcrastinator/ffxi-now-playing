@@ -11,6 +11,7 @@
 - None.
 
 ## Recently Completed
+- [2026-12-30] 1.10: fixed titles that never play in scripts where plain data looked like the music instruction (checked against all real event files, not in-game).
 - [2026-12-30] Checked in-game (the owner): following MountMuzzle while riding, also after a reload.
 - [2026-12-29] Checked in-game (the owner): look, zoning, position, titles (zone, night, solo and trust fights, riding, Mog House) and a reload in a cutscene. This replaces the "not yet checked" notes below for those.
 - [2026-12-29] 1.9: fixed a reload during a cutscene taking an older menu or event, also after the packet counter wraps (not checked in-game).

@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.9'
+_addon.version = '1.10'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -202,7 +202,8 @@ local function script_songs(data, script)
     local at = code:find('\92', 1, true)
     while at do
         local mode, operand = code:byte(at + 1), number(code, at + 2, 2)
-        if mode and (mode % 128) <= 1 and operand >= 0x8000 and operand - 0x8000 < script.count then
+        -- The slot is exactly 0 or 1: `5C 80` is a reference to the script's constant 92, not the opcode.
+        if mode and mode <= 1 and operand >= 0x8000 and operand - 0x8000 < script.count then
             local song = number(data, script.constants + (operand - 0x8000) * 4, 4)
             if res.music[song] and not seen[song] then
                 seen[song] = true
