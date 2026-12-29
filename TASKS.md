@@ -12,5 +12,6 @@
 - None.
 
 ## Recently Completed
+- [2026-12-29] 1.1: fixed wrong titles after a reload, while crafting or sitting, and with MountMuzzle (not yet checked in-game).
 - [2026-12-29] Initialized project scaffold and repository.
 - [2026-12-29] Add-on written, with a transparent background (tested with a stand-in Windower).

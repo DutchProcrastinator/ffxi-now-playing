@@ -3,7 +3,7 @@
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
-_addon.version = '1.0'
+_addon.version = '1.1'
 _addon.commands = {'nowplaying', 'np'}
 
 local config = require('config')
@@ -13,6 +13,7 @@ local res = require('resources')
 
 local settings = config.load({
     show = true,
+    mountmuzzle = true,   -- follow MountMuzzle's setting; false if you don't load it
     display = {
         pos = {x = 20, y = 300},
         bg = {alpha = 0, visible = false},
@@ -30,7 +31,8 @@ local zone_fields = {
 }
 local songs = {}      -- music type -> song ID, for the current zone
 local zoning = false
-local muzzle          -- MountMuzzle's choice, read when a mount starts
+local visit           -- identifies this zone-in
+local last_change     -- the last 0x05F seen, in hex
 local last_check = 0
 
 local function zone_in(data)
@@ -39,24 +41,68 @@ local function zone_in(data)
     for type, field in pairs(zone_fields) do
         songs[type] = packet[field]
     end
+    visit = ('%s %s %s %s'):format(tostring(packet['Player']), tostring(packet['Zone']),
+        tostring(packet['Timestamp 1']), tostring(packet['Timestamp 2']))
     zoning = false
+end
+
+local function hex(data)
+    return (data:gsub('.', function(c) return ('%02x'):format(c:byte()) end))
 end
 
 local function music_change(data)
     local packet = packets.parse('incoming', data)
     songs[packet['BGM Type']] = packet['Song ID']
+    last_change = hex(data)
+end
+
+-- A reload loses the music changes of this zone, and the game only keeps the last 0x05F, which
+-- may be from an earlier zone. So the songs are written down on unload.
+local function state_path()
+    return windower.addon_path .. 'data/state.txt'
+end
+
+local function save_state()
+    if not visit then return end
+    local file = io.open(state_path(), 'w')
+    if not file then return end
+    file:write(visit, '\n', last_change or '-', '\n')
+    for type, song in pairs(songs) do
+        file:write(type, ' ', song, '\n')
+    end
+    file:close()
+end
+
+local function read_state()
+    local file = io.open(state_path(), 'r')
+    if not file then return nil end
+    local text = file:read('*a')
+    file:close()
+    local saved_visit, change, rest = text:match('^([^\n]*)\n([^\n]*)\n(.*)$')
+    if not saved_visit then return nil end
+    local saved = {visit = saved_visit, change = change, songs = {}}
+    for type, song in rest:gmatch('(%d+) (%d+)') do
+        saved.songs[tonumber(type)] = tonumber(song)
+    end
+    return saved
 end
 
 -- MountMuzzle replaces the mount music, so what the server sends isn't what plays.
-local function read_muzzle()
+-- A character's own choice is in a section under their name, the default one under <global>.
+local function read_muzzle(name)
     local file = io.open(windower.windower_path .. 'addons/MountMuzzle/data/settings.xml', 'r')
     if not file then return nil end
     local text = file:read('*a')
     file:close()
-    return text:match('<muzzle>(%a+)</muzzle>')
+    local function muzzle_in(section)
+        local body = text:match('<' .. section .. '>(.-)</' .. section .. '>')
+        return body and body:match('<muzzle>(%a+)</muzzle>')
+    end
+    return muzzle_in((name or ''):lower()) or muzzle_in('global')
 end
 
-local muzzle_songs = {silent = false, zone = 0, mount = 84, chocobo = 212}
+local SILENCE = 9999  -- the track MountMuzzle plays for silence
+local muzzle_songs = {silent = SILENCE, zone = 0, mount = 84, chocobo = 212}
 
 local function current_song()
     local player = windower.ffxi.get_player()
@@ -65,8 +111,6 @@ local function current_song()
     local status = player.status
 
     local mounted = status == 5 or status == 85
-    if not mounted then muzzle = nil end
-
     if status == 4 then return nil end  -- cutscenes play their own music
 
     local day = info.time >= 6 * 60 and info.time < 18 * 60
@@ -74,10 +118,10 @@ local function current_song()
     if info.mog_house and songs[MOG] then idle = songs[MOG] end
 
     if mounted then
-        muzzle = muzzle or read_muzzle() or ''
         local song = songs[MOUNT]
-        if status == 85 and muzzle_songs[muzzle] ~= nil then song = muzzle_songs[muzzle] end
-        if song == false then return nil end
+        if status == 85 and settings.mountmuzzle then
+            song = muzzle_songs[read_muzzle(player.name)] or song
+        end
         if song == 0 then return idle end  -- "no mount music": the zone's keeps playing
         return song
     end
@@ -86,13 +130,13 @@ local function current_song()
         return songs[(party and party.party1_count or 1) > 1 and PARTY or SOLO] or idle
     end
     if status == 2 or status == 3 then return songs[DEAD] or idle end
-    if status >= 38 and status <= 62 then return songs[FISHING] or idle end
+    if (status >= 38 and status <= 43) or (status >= 50 and status <= 62) then return songs[FISHING] or idle end
     return idle
 end
 
 local function refresh()
     local id = settings.show and not zoning and current_song()
-    if not id or id == 0 then
+    if not id or id == 0 or id == SILENCE then
         box:hide()
         return
     end
@@ -106,7 +150,13 @@ windower.register_event('load', function()
     local zone = windower.packets.last_incoming(0x00A)
     if zone then zone_in(zone) end
     local change = windower.packets.last_incoming(0x05F)
-    if change then music_change(change) end
+    local saved = read_state()
+    if saved and saved.visit == visit then
+        songs = saved.songs
+        -- A change that arrived while the add-on was not loaded.
+        if change and hex(change) ~= saved.change then music_change(change) end
+    end
+    if change then last_change = hex(change) end
     refresh()
 end)
 
@@ -130,8 +180,11 @@ end)
 
 windower.register_event('logout', function()
     songs = {}
+    visit = nil
     box:hide()
 end)
+
+windower.register_event('unload', save_state)
 
 windower.register_event('addon command', function(command)
     command = command and command:lower()

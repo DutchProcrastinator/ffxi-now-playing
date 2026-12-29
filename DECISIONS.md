@@ -1,5 +1,7 @@
 # DECISIONS.md — Architecture Decision Log
 
+- [2026-12-29] A reload restores the zone's songs from `data/state.txt`, not from the last `0x05F` alone: that may be from an earlier zone, and packets give no dependable order across zones.
+- [2026-12-29] Following MountMuzzle is a setting (`mountmuzzle`): an add-on can't tell whether another one is loaded.
 - [2026-12-29] Draggable on-screen text, not chat messages — the owner's choice.
 - [2026-12-29] The track is worked out from packets `0x00A` and `0x05F` and the character's status, with names from Windower's `res/music.lua`.
 - [2026-12-29] Transparent background with a thin black outline around the letters — the owner asked for no background.

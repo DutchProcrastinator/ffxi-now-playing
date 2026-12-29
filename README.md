@@ -21,7 +21,8 @@ Font, size and colors are in `addons/nowplaying/data/settings.xml`. Run `//lua r
 ## How it picks the track
 The server sends the zone's music on arrival (packet `0x00A`) and sends changes (packet `0x05F`). The add-on combines these with what your character is doing: day or night, solo or party fight, riding, knocked out, fishing, Mog House.
 
-- While riding it follows the setting of the MountMuzzle add-on, if you have it.
+- While riding it follows the setting of the MountMuzzle add-on, if you have it. The add-on can't tell whether MountMuzzle is loaded: if you have it installed but don't load it, set `mountmuzzle` to `false` in `settings.xml`.
+- The songs of the current zone are kept in `data/state.txt`, so a reload doesn't lose them. When first loaded in the middle of a zone, it doesn't know about earlier music changes there.
 - It hides during cutscenes.
 - Music that only the game client starts may show the wrong title.
 
