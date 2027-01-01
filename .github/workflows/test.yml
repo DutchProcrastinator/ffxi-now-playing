@@ -1,0 +1,9 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: DutchProcrastinator/workflows/.github/workflows/lua-test.yml@v1

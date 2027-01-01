@@ -22,3 +22,5 @@
 ## Next Step
 - Wait for the Windower review.
 - The owner checked look, position, titles and a cutscene reload in-game. The README has its screenshot. Nothing is left in `TASKS.md` but unproven leads. "None" was checked in-game too. Code: `nowplaying/nowplaying.lua`.
+
+- `.github/workflows/test.yml` runs `tests/test_*.lua` in CI through `DutchProcrastinator/workflows` (`lua-test.yml@v1`).
